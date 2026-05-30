@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Sadow Log" />
+<meta name="theme-color" content="#0c0c0e" />
+<title>Sadow Field Log &amp; T&amp;M</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Yellowtail&display=swap');
+html,body{margin:0;padding:0;background:#0c0c0e;}
+.sf-root{
+  --bg:#0c0c0e; --bg2:#141418; --card:#1a1a1f; --card2:#202027;
+  --line:#2c2c34; --line2:#3a3a44;
+  --txt:#ececec; --mut:#8c8c96; --mut2:#6b6b74;
+  --gold:#ffb627; --gold2:#ff8a00; --orange:#ff7a00; --red:#c0392b;
+  --steel:#b9bcc4;
+  font-family:'Saira',system-ui,sans-serif;
+  color:var(--txt);
+  background:
+    radial-gradient(1100px 500px at 80% -10%, rgba(255,138,0,.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(255,182,39,.05), transparent 60%),
+    var(--bg);
+  min-height:100vh; width:100%;
+  -webkit-font-smoothing:antialiased;
+}
+.fig{font-family:'IBM Plex Mono',monospace; font-feature-settings:"tnum";}
+.sf-header{display:flex;align-items:center;gap:16px;padding:18px 18px 14px;border-bottom:2px solid var(--red);background:linear-gradient(180deg,#000 0%, #0c0c0e 100%);}
+.sf-logo{height:60px;width:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));}
+.sf-headmeta{flex:1;min-width:0;}
+.sf-headtitle{font-family:'Saira Condensed';font-weight:700;letter-spacing:.08em;font-size:15px;color:var(--steel);}
+.sf-projrow{display:flex;gap:6px;margin-top:4px;max-width:360px;}
+.sf-proj{flex:1;min-width:0;background:var(--card);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-family:'Saira';font-size:14px;}
+.sf-projmanage{background:var(--card);color:var(--gold);border:1px solid var(--gold2);border-radius:8px;padding:0 14px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;font-size:13px;cursor:pointer;white-space:nowrap;}
+.sf-projmanage:hover{background:rgba(255,138,0,.12);}
+.sf-jobmgr{background:#0a0a0c;border-bottom:1px solid var(--line2);padding:14px 18px;}
+.sf-jobmgr h4{margin:0 0 10px;font-family:'Saira Condensed';font-weight:700;letter-spacing:.06em;color:var(--steel);font-size:13px;text-transform:uppercase;}
+.sf-jobadd{display:flex;gap:8px;margin-bottom:12px;}
+.sf-jobadd input{flex:1;}
+.sf-jobrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.sf-jobrow input{flex:1;}
+.sf-jobdel{background:none;border:1px solid var(--line2);color:var(--mut);border-radius:8px;width:42px;min-height:40px;font-size:16px;cursor:pointer;}
+.sf-jobdel:hover:not(:disabled){color:var(--red);border-color:var(--red);}
+.sf-jobdel:disabled{opacity:.35;cursor:not-allowed;}
+.sf-jobdone{background:transparent;border:1px solid var(--gold2);color:var(--gold);border-radius:8px;padding:9px 18px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;cursor:pointer;width:auto;margin-top:4px;}
+.sf-jobdone:hover{background:rgba(255,138,0,.12);}
+.sf-tabs{display:flex;gap:6px;padding:12px 12px 0;background:var(--bg);position:sticky;top:0;z-index:5;}
+.sf-tab{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;padding:11px 6px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;font-size:14px;cursor:pointer;position:relative;transition:.15s;}
+.sf-tab:hover{color:var(--txt);}
+.sf-tab.on{color:#111;background:linear-gradient(180deg,var(--gold),var(--gold2));border-color:var(--gold2);}
+.sf-badge{position:absolute;top:3px;right:8px;background:var(--red);color:#fff;font-size:10px;font-family:'IBM Plex Mono';padding:1px 5px;border-radius:8px;}
+.sf-tab.on .sf-badge{background:#111;color:var(--gold);}
+.sf-main{padding:16px 12px 90px;max-width:680px;margin:0 auto;}
+.sf-stack{display:flex;flex-direction:column;gap:14px;}
+.sf-card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 6px 18px rgba(0,0,0,.35);}
+.sf-cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sf-cardhead h3{margin:0;font-family:'Saira Condensed';font-weight:700;letter-spacing:.06em;font-size:15px;color:var(--steel);text-transform:uppercase;}
+.sf-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.sf-field:last-child{margin-bottom:0;}
+.sf-field>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600;}
+.sf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.sf-loads{max-width:220px;}
+input,select,textarea{background:var(--bg);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:11px 12px;font-family:'Saira';font-size:15px;width:100%;outline:none;transition:.15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,182,39,.18);}
+textarea{resize:vertical;line-height:1.45;}
+input[type=date]{color-scheme:dark;}
+.sf-mini{background:none;border:none;color:var(--gold);font-family:'Saira Condensed';font-weight:600;font-size:13px;letter-spacing:.03em;cursor:pointer;padding:6px 0 2px;width:auto;align-self:flex-start;}
+.sf-mini:hover{text-decoration:underline;}
+.sf-catmgr{margin-top:6px;border-top:1px solid var(--line);padding-top:12px;}
+.sf-catadd{display:flex;gap:8px;}
+.sf-catadd input{flex:1;}
+.sf-catchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;}
+.sf-catchip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 11px;font-size:12px;color:var(--steel);}
+.sf-catchip button{background:none;border:none;color:var(--mut2);cursor:pointer;font-size:14px;line-height:1;width:auto;padding:0 4px;}
+.sf-catchip button:hover{color:var(--red);}
+.sf-add{background:transparent;color:var(--gold);border:1px solid var(--gold2);border-radius:8px;padding:8px 14px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;cursor:pointer;font-size:14px;width:auto;white-space:nowrap;}
+.sf-add:hover{background:rgba(255,138,0,.12);}
+.sf-empty{color:var(--mut2);font-size:14px;text-align:center;padding:10px 0;}
+.sf-line{border-top:1px solid var(--line);padding:12px 0;}
+.sf-line:first-of-type{border-top:none;}
+.sf-line-rate{margin-bottom:8px;}
+.sf-line-row{display:flex;align-items:center;gap:8px;}
+.sf-line-person{flex:1.4;min-width:0;}
+.sf-qty{position:relative;flex:1;display:flex;align-items:center;}
+.sf-qty input{padding-right:38px;text-align:right;font-family:'IBM Plex Mono';}
+.sf-unit{position:absolute;right:11px;color:var(--mut);font-size:12px;font-family:'Saira Condensed';font-weight:600;}
+.sf-line-amt{font-family:'IBM Plex Mono';font-weight:600;color:var(--gold);min-width:78px;text-align:right;font-size:14px;}
+.sf-del{background:none;border:none;color:var(--mut2);font-size:18px;line-height:1;cursor:pointer;width:auto;padding:0 6px;}
+.sf-del:hover{color:var(--red);}
+.sf-min{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:var(--mut);cursor:pointer;}
+.sf-min input{width:auto;accent-color:var(--gold);}
+.sf-totalcard{background:linear-gradient(180deg,#16161b,#0e0e12);border-color:var(--line2);}
+.sf-totrow{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;color:var(--mut);font-size:14px;}
+.sf-totrow b{color:var(--txt);font-size:16px;}
+.sf-totrow.grand{border-top:1px dashed var(--line2);margin-top:4px;padding-top:12px;}
+.sf-totrow.grand span{color:var(--steel);font-family:'Saira Condensed';font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.sf-totrow.grand b{color:var(--gold);font-size:22px;}
+.sf-totrow.loads b{color:var(--orange);}
+.sf-save{margin-top:14px;width:100%;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#161616;border:none;border-radius:10px;padding:14px;font-family:'Saira Condensed';font-weight:700;letter-spacing:.06em;font-size:16px;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 16px rgba(255,138,0,.25);}
+.sf-save:hover{filter:brightness(1.06);}
+.sf-cancel{margin-top:8px;width:100%;background:transparent;border:1px solid var(--line2);color:var(--mut);border-radius:10px;padding:11px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;cursor:pointer;}
+.sf-logitem{padding:14px 16px;}
+.sf-logtop{display:flex;justify-content:space-between;align-items:flex-start;}
+.sf-logdate{font-size:18px;font-weight:600;color:var(--steel);}
+.sf-logcat{font-size:12px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;font-weight:600;margin-top:2px;}
+.sf-logtot{font-size:18px;font-weight:600;color:var(--gold);}
+.sf-logwork{font-size:13.5px;color:var(--mut);line-height:1.5;margin:10px 0 0;}
+.sf-logchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;}
+.sf-chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--steel);font-family:'IBM Plex Mono';}
+.sf-chip.loads{border-color:var(--orange);color:var(--orange);}
+.sf-logactions{display:flex;gap:8px;margin-top:13px;}
+.sf-logactions button{background:transparent;border:1px solid var(--line2);color:var(--mut);border-radius:8px;padding:7px 16px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;cursor:pointer;width:auto;}
+.sf-logactions button:hover{color:var(--txt);}
+.sf-logactions .danger:hover{color:var(--red);border-color:var(--red);}
+.sf-bigtotals{background:linear-gradient(160deg,#1c1206,#0d0d11);border-color:var(--gold2);}
+.sf-bt-grand{display:flex;flex-direction:column;align-items:center;padding:6px 0 16px;border-bottom:1px solid var(--line2);}
+.sf-bt-grand span{font-family:'Saira Condensed';font-weight:700;letter-spacing:.14em;color:var(--steel);font-size:13px;}
+.sf-bt-grand b{font-size:40px;color:var(--gold);line-height:1.1;margin-top:4px;}
+.sf-bt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:16px;}
+.sf-bt-grid>div{display:flex;flex-direction:column;}
+.sf-bt-grid span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);}
+.sf-bt-grid b{font-size:20px;color:var(--txt);margin-top:2px;}
+.sf-catrow{margin-bottom:13px;}
+.sf-catlabel{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;}
+.sf-catlabel span{color:var(--mut);}
+.sf-catlabel b{color:var(--steel);}
+.sf-bar{height:7px;background:var(--bg);border-radius:6px;overflow:hidden;}
+.sf-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:6px;}
+.sf-hint{color:var(--mut);font-size:13.5px;line-height:1.5;}
+.sf-exportbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;}
+.sf-exportbtns .sf-save{width:auto;margin:0;flex:1;min-width:150px;}
+.sf-exportbtns .sf-add{flex:1;min-width:90px;text-align:center;}
+.sf-raterow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);}
+.sf-raterow:first-of-type{border-top:none;}
+.sf-ratename{font-size:13.5px;color:var(--steel);flex:1;}
+.sf-rateedit{display:flex;align-items:center;gap:4px;}
+.sf-dollar{color:var(--gold);font-family:'IBM Plex Mono';}
+.sf-rateedit input{width:78px;text-align:right;font-family:'IBM Plex Mono';padding:7px 8px;}
+.sf-perunit{color:var(--mut);font-size:12px;font-family:'Saira Condensed';white-space:nowrap;}
+.sf-ratedel{background:none;border:none;color:var(--mut2);font-size:16px;cursor:pointer;width:auto;padding:0 2px 0 6px;line-height:1;}
+.sf-ratedel:hover{color:var(--red);}
+.sf-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111;border:1px solid var(--gold2);color:var(--gold);padding:11px 20px;border-radius:10px;font-family:'Saira Condensed';font-weight:600;letter-spacing:.04em;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+@media (max-width:520px){
+  .sf-row2{grid-template-columns:1fr;}
+  .sf-bt-grand b{font-size:34px;}
+  .sf-line-row{flex-wrap:wrap;}
+  .sf-line-person{flex:1 1 100%;}
+}
+.only-print{display:none;}
+@media print{
+  .no-print{display:none !important;}
+  .only-print{display:block !important;}
+  .sf-root{background:#fff;color:#111;}
+  .sf-print{padding:0;}
+  .pr-head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #c0392b;padding-bottom:10px;margin-bottom:14px;}
+  .pr-logobox{background:#000;padding:8px 12px;border-radius:6px;}
+  .pr-logo{height:58px;width:auto;display:block;}
+  .pr-title h1{font-family:'Saira Condensed';margin:0;font-size:22px;color:#111;}
+  .pr-sub{font-size:12px;color:#666;}
+  .pr-table{width:100%;border-collapse:collapse;font-size:11px;}
+  .pr-table th{background:#222;color:#fff;text-align:left;padding:6px;font-family:'Saira Condensed';}
+  .pr-table td{border:1px solid #ccc;padding:6px;vertical-align:top;color:#111;}
+  .pr-table th.num,.pr-table td.num{text-align:right;white-space:nowrap;}
+  .pr-daysep td{background:#15151a !important;color:#ffce4d !important;font-family:'Saira Condensed';font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pr-daytot td{background:#f7f1e3;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pr-work{font-style:italic;color:#555;background:#fafafa;}
+  .pr-gt{width:auto;margin-left:auto;margin-top:12px;border-collapse:collapse;}
+  .pr-gt td{padding:4px 10px;border:none;}
+  .pr-gt td:last-child{text-align:right;}
+  .pr-grand td{border-top:2px solid #111;font-weight:700;font-size:14px;font-family:'Saira Condensed';}
+  .pr-note{font-size:10px;color:#666;margin-top:12px;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef, Fragment } = React;
+
+function lsLoad(key, fallback) {
+  try { const v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function lsSave(key, value) {
+  try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+
+function Logo({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sadow Excavation and Grading">
+      <defs>
+        <linearGradient id="sadowGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f47a1f" />
+          <stop offset="0.55" stopColor="#ff9e1b" />
+          <stop offset="1" stopColor="#ffce4d" />
+        </linearGradient>
+      </defs>
+      <text x="280" y="122" textAnchor="middle" fontFamily="'Saira Condensed', sans-serif"
+        fontWeight="700" fontStyle="italic" fontSize="150" letterSpacing="2"
+        fill="#b9bcc4" stroke="#ffb627" strokeWidth="5" paintOrder="stroke" strokeLinejoin="round">SADOW</text>
+      <text x="280" y="232" textAnchor="middle" fontFamily="'Yellowtail', cursive" fontSize="96" fill="url(#sadowGold)">Excavation</text>
+      <text x="280" y="292" textAnchor="middle" fontFamily="'Yellowtail', cursive" fontSize="52" fill="#ff7a00">&amp;</text>
+      <text x="280" y="374" textAnchor="middle" fontFamily="'Yellowtail', cursive" fontSize="84" fill="url(#sadowGold)">Grading</text>
+    </svg>
+  );
+}
+
+const DEFAULT_RATES = [
+  { id: "l1", group: "Labor & Crew", name: "Project Superintendent / Owner Supervision", unit: "HR", rate: 150, kind: "labor" },
+  { id: "l2", group: "Labor & Crew", name: "Head Foreman", unit: "HR", rate: 115, kind: "labor" },
+  { id: "l3", group: "Labor & Crew", name: "Foreman / Operator", unit: "HR", rate: 95, kind: "labor" },
+  { id: "l4", group: "Labor & Crew", name: "Operator / Laborer", unit: "HR", rate: 80, kind: "labor" },
+  { id: "l5", group: "Labor & Crew", name: "Laborer", unit: "HR", rate: 65, kind: "labor" },
+  { id: "g1", group: "Laser / Grade Control", name: "Laser Setup / Grade Control / Benchmark", unit: "HR", rate: 150, kind: "grade" },
+  { id: "g2", group: "Laser / Grade Control", name: "Laser / Receiver / Tripod / Grade Tools", unit: "DAY", rate: 125, kind: "grade" },
+  { id: "g3", group: "Laser / Grade Control", name: "Half-Day Laser / Stake / Grade Setup Min", unit: "EA", rate: 650, kind: "grade" },
+  { id: "g4", group: "Laser / Grade Control", name: "Full-Day Layout / Staking / Grade Checking", unit: "DAY", rate: 1200, kind: "grade" },
+  { id: "e1", group: "Equipment - Mini & Skid", name: "Mini Excavator - Equipment Only", unit: "HR", rate: 95, kind: "equipment" },
+  { id: "e2", group: "Equipment - Mini & Skid", name: "Mini Excavator w/ Operator", unit: "HR", rate: 185, kind: "equipment" },
+  { id: "e3", group: "Equipment - Mini & Skid", name: "Track Skid Steer - Equipment Only", unit: "HR", rate: 100, kind: "equipment" },
+  { id: "e4", group: "Equipment - Mini & Skid", name: "Track Skid Steer w/ Operator", unit: "HR", rate: 190, kind: "equipment" },
+  { id: "e5", group: "Equipment - Mini & Skid", name: "Track Skid Steer w/ Laser / Grading", unit: "HR", rate: 225, kind: "equipment" },
+  { id: "h1", group: "Equipment - Heavy", name: "320 Excavator - Equipment Only", unit: "HR", rate: 225, kind: "equipment" },
+  { id: "h2", group: "Equipment - Heavy", name: "320 Excavator w/ Operator", unit: "HR", rate: 325, kind: "equipment" },
+  { id: "h3", group: "Equipment - Heavy", name: "D5 Dozer - Equip Only / No GPS", unit: "HR", rate: 175, kind: "equipment" },
+  { id: "h4", group: "Equipment - Heavy", name: "D5 Dozer w/ Operator / No GPS", unit: "HR", rate: 275, kind: "equipment" },
+  { id: "h5", group: "Equipment - Heavy", name: "D5 Dozer w/ Trimble GPS & Operator", unit: "HR", rate: 350, kind: "equipment" },
+  { id: "h6", group: "Equipment - Heavy", name: "Vibratory Roller - Equipment Only", unit: "HR", rate: 85, kind: "equipment" },
+  { id: "h7", group: "Equipment - Heavy", name: "Vibratory Roller w/ Operator", unit: "HR", rate: 160, kind: "equipment" },
+  { id: "s1", group: "Small Equipment / Pumps", name: "Plate Compactor", unit: "DAY", rate: 150, kind: "small" },
+  { id: "s2", group: "Small Equipment / Pumps", name: "3 Inch Water Pump", unit: "DAY", rate: 250, kind: "small" },
+  { id: "s3", group: "Small Equipment / Pumps", name: "Generator", unit: "DAY", rate: 175, kind: "small" },
+];
+const DEFAULT_CREW = ["Nick", "Hunter", "Sebastian", "Ricardo", "Pat"];
+const DEFAULT_CATEGORIES = [
+  "Initial cut / rough grade", "Swale / ROW repair", "320 loading / onsite hauling",
+  "Utility / trench / backfill", "Laser / string-line setup", "Post-rain / trade regrade", "Other",
+];
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const money = (n) => "$" + (n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const prettyDate = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-"); return parseInt(m) + "/" + parseInt(d) + "/" + y.slice(2); };
+
+function lineQty(line, rate, applyMin) {
+  const q = Number(line.qty) || 0;
+  if (applyMin && rate && rate.unit === "HR" && q > 0 && q < 8) return 8;
+  return q;
+}
+function lineTotal(line, rates, applyMin) { const rate = rates.find((r) => r.id === line.rateId); if (!rate) return 0; return rate.rate * lineQty(line, rate, applyMin); }
+function entryTotals(entry, rates, applyMin) {
+  let labor = 0, equip = 0;
+  (entry.lines || []).forEach((ln) => {
+    const rate = rates.find((r) => r.id === ln.rateId); if (!rate) return;
+    const t = rate.rate * lineQty(ln, rate, applyMin);
+    if (rate.kind === "labor" || rate.kind === "grade") labor += t; else equip += t;
+  });
+  return { labor, equip, total: labor + equip, loads: Number(entry.loadCount) || 0 };
+}
+function groupRates(rates) { const out = {}; rates.forEach((r) => { (out[r.group] = out[r.group] || []).push(r); }); return out; }
+
+function App() {
+  const [view, setView] = useState("entry");
+  const [rates, setRates] = useState(() => lsLoad("sadow:rates", DEFAULT_RATES));
+  const [crew, setCrew] = useState(() => lsLoad("sadow:crew", DEFAULT_CREW));
+  const [categories, setCategories] = useState(() => lsLoad("sadow:categories", DEFAULT_CATEGORIES));
+  const [entries, setEntries] = useState(() => lsLoad("sadow:entries", []));
+  const [projects, setProjects] = useState(() => lsLoad("sadow:projects", [{ id: "p1", name: "Residential Lots / ROW Swales", client: "" }]));
+  const [activeProject, setActiveProject] = useState(() => lsLoad("sadow:activeProject", "p1"));
+  const [applyMin, setApplyMin] = useState(() => { const s = lsLoad("sadow:settings", { applyMin: true }); return typeof s.applyMin === "boolean" ? s.applyMin : true; });
+  const [toast, setToast] = useState("");
+
+  const [newRate, setNewRate] = useState({ name: "", group: "", unit: "HR", rate: "", kind: "labor" });
+  const [newCat, setNewCat] = useState("");
+  const [showCatMgr, setShowCatMgr] = useState(false);
+  const [newJob, setNewJob] = useState("");
+  const [jobMgr, setJobMgr] = useState(false);
+
+  const blankDraft = () => ({ id: null, date: todayISO(), category: categories[0] || "Other", workPerformed: "", loadCount: "", lines: [] });
+  const [draft, setDraft] = useState(blankDraft());
+
+  useEffect(() => lsSave("sadow:rates", rates), [rates]);
+  useEffect(() => lsSave("sadow:crew", crew), [crew]);
+  useEffect(() => lsSave("sadow:categories", categories), [categories]);
+  useEffect(() => lsSave("sadow:entries", entries), [entries]);
+  useEffect(() => lsSave("sadow:projects", projects), [projects]);
+  useEffect(() => lsSave("sadow:activeProject", activeProject), [activeProject]);
+  useEffect(() => lsSave("sadow:settings", { applyMin }), [applyMin]);
+
+  const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 1900); };
+
+  const projEntries = useMemo(() => entries.filter((e) => e.projectId === activeProject).sort((a, b) => (a.date < b.date ? 1 : -1)), [entries, activeProject]);
+  const summary = useMemo(() => {
+    let labor = 0, equip = 0, loads = 0; const byCat = {};
+    projEntries.forEach((e) => { const t = entryTotals(e, rates, applyMin); labor += t.labor; equip += t.equip; loads += t.loads; byCat[e.category] = (byCat[e.category] || 0) + t.total; });
+    return { labor, equip, total: labor + equip, loads, days: projEntries.length, byCat };
+  }, [projEntries, rates, applyMin]);
+
+  const setD = (patch) => setDraft((d) => ({ ...d, ...patch }));
+  const addLine = () => setD({ lines: [...draft.lines, { id: uid(), rateId: rates[0].id, qty: "", person: "" }] });
+  const updLine = (id, patch) => setD({ lines: draft.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
+  const delLine = (id) => setD({ lines: draft.lines.filter((l) => l.id !== id) });
+  const draftTotals = entryTotals({ ...draft, projectId: activeProject }, rates, applyMin);
+
+  const saveEntry = () => {
+    if (!draft.lines.length && !draft.loadCount && !draft.workPerformed) { flash("Add work, loads, or a line item first"); return; }
+    if (draft.id) { setEntries((es) => es.map((e) => (e.id === draft.id ? { ...draft, projectId: activeProject } : e))); flash("Entry updated"); }
+    else { setEntries((es) => [...es, { ...draft, id: uid(), projectId: activeProject }]); flash("Entry logged"); }
+    setDraft(blankDraft()); setView("log");
+  };
+  const editEntry = (e) => { setDraft({ ...e }); setView("entry"); };
+  const deleteEntry = (id) => { setEntries((es) => es.filter((e) => e.id !== id)); flash("Entry deleted"); };
+
+  const addProject = () => {
+    const name = (newJob || "").trim(); if (!name) { flash("Enter a job name"); return; }
+    const id = uid(); setProjects((ps) => [...ps, { id, name, client: "" }]); setActiveProject(id); setNewJob(""); flash("Job added");
+  };
+  const renameProject = (id, name) => setProjects((ps) => ps.map((p) => (p.id === id ? { ...p, name } : p)));
+  const deleteProject = (id) => {
+    if (projects.length <= 1) { flash("Keep at least one job"); return; }
+    const remaining = projects.filter((p) => p.id !== id);
+    setProjects(remaining); setEntries((es) => es.filter((e) => e.projectId !== id));
+    if (activeProject === id) setActiveProject(remaining[0].id); flash("Job deleted");
+  };
+
+  const addCategory = () => {
+    const c = (newCat || "").trim(); if (!c) { flash("Enter a category name"); return; }
+    if (categories.includes(c)) { flash("Category already exists"); return; }
+    setCategories((cs) => [...cs, c]); setD({ category: c }); setNewCat(""); flash("Category added");
+  };
+  const deleteCategory = (c) => {
+    if (categories.length <= 1) { flash("Keep at least one category"); return; }
+    const remaining = categories.filter((x) => x !== c); setCategories(remaining);
+    if (draft.category === c) setD({ category: remaining[0] }); flash("Category removed");
+  };
+
+  const addRate = () => {
+    const name = (newRate.name || "").trim(); if (!name) { flash("Enter a rate name"); return; }
+    const group = (newRate.group || "").trim() || "Custom Rates"; const rate = Number(newRate.rate) || 0;
+    setRates((rs) => [...rs, { id: "c" + uid(), name, group, unit: newRate.unit, rate, kind: newRate.kind, custom: true }]);
+    setNewRate({ name: "", group: "", unit: "HR", rate: "", kind: "labor" }); flash("Rate added");
+  };
+  const deleteRate = (id) => { setRates((rs) => rs.filter((r) => r.id !== id)); flash("Rate removed"); };
+
+  const csv = () => {
+    const rows = [["Date", "Category", "Loads", "Labor", "Equipment", "Total", "Work Performed"]];
+    projEntries.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((e) => {
+      const t = entryTotals(e, rates, applyMin);
+      rows.push([prettyDate(e.date), e.category, t.loads, t.labor.toFixed(2), t.equip.toFixed(2), t.total.toFixed(2), (e.workPerformed || "").replace(/\n/g, " ").replace(/"/g, "'")]);
+    });
+    rows.push([]); rows.push(["TOTAL", "", summary.loads, summary.labor.toFixed(2), summary.equip.toFixed(2), summary.total.toFixed(2), ""]);
+    return rows.map((r) => r.map((c) => '"' + c + '"').join(",")).join("\n");
+  };
+  const downloadCSV = () => {
+    try { const blob = new Blob([csv()], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sadow_tm_backup.csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a); flash("CSV downloaded"); }
+    catch (e) { flash("Download blocked - try Copy CSV"); }
+  };
+  const copyCSV = async () => { try { await navigator.clipboard.writeText(csv()); flash("CSV copied to clipboard"); } catch (e) { flash("Copy blocked by browser"); } };
+  const printReport = () => { window.print(); };
+
+  const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const reportLogo =
+    '<svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" style="height:64px;width:auto;display:block">' +
+    '<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f47a1f"/><stop offset="0.55" stop-color="#ff9e1b"/><stop offset="1" stop-color="#ffce4d"/></linearGradient></defs>' +
+    '<text x="280" y="122" text-anchor="middle" font-family="Saira Condensed,Arial,sans-serif" font-weight="700" font-style="italic" font-size="150" letter-spacing="2" fill="#b9bcc4" stroke="#ffb627" stroke-width="5" paint-order="stroke" stroke-linejoin="round">SADOW</text>' +
+    '<text x="280" y="232" text-anchor="middle" font-family="Yellowtail,cursive" font-size="96" fill="url(#rg)">Excavation</text>' +
+    '<text x="280" y="292" text-anchor="middle" font-family="Yellowtail,cursive" font-size="52" fill="#ff7a00">&amp;</text>' +
+    '<text x="280" y="374" text-anchor="middle" font-family="Yellowtail,cursive" font-size="84" fill="url(#rg)">Grading</text></svg>';
+
+  const htmlReport = () => {
+    const blocks = projEntries.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((e) => {
+      const t = entryTotals(e, rates, applyMin);
+      const items = (e.lines || []).map((ln) => {
+        const r = rates.find((x) => x.id === ln.rateId); if (!r) return "";
+        const q = lineQty(ln, r, applyMin); const amt = r.rate * q;
+        const who = (ln.person && (r.kind === "labor" || r.kind === "grade")) ? esc(ln.person) + " &ndash; " : "";
+        return "<tr><td class='desc'>" + who + esc(r.name) + "</td><td class='num'>" + q + " " + r.unit + "</td><td class='num'>" + money(r.rate) + "</td><td class='num'>" + money(amt) + "</td></tr>";
+      }).join("");
+      const loadRow = t.loads > 0 ? "<tr><td class='desc'>Stockpile / Haul Loads</td><td class='num'>" + t.loads + "</td><td class='num'>&ndash;</td><td class='num'>&ndash;</td></tr>" : "";
+      const workRow = e.workPerformed ? "<tr><td colspan='4' class='work'>" + esc(e.workPerformed) + "</td></tr>" : "";
+      return "<tr class='daysep'><td colspan='4'>" + prettyDate(e.date) + " &mdash; " + esc(e.category) + "</td></tr>" + workRow + items + loadRow +
+        "<tr class='daytot'><td class='desc'>Day Total</td><td></td><td></td><td class='num'>" + money(t.total) + "</td></tr>";
+    }).join("");
+    const proj = esc(activeProjObj ? activeProjObj.name : "");
+    return "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Sadow T&amp;M Backup</title><style>" +
+      "@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Yellowtail&display=swap');" +
+      "*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:24px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}" +
+      ".head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #c0392b;padding-bottom:12px;margin-bottom:16px;}" +
+      ".logobox{background:#000;padding:8px 14px;border-radius:6px;}.title h1{font-family:'Saira Condensed',Arial,sans-serif;margin:0;font-size:24px;letter-spacing:.04em;}" +
+      ".sub{font-size:12px;color:#666;margin-top:2px;}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;}" +
+      "th{background:#222;color:#fff;text-align:left;padding:7px 8px;font-family:'Saira Condensed',Arial,sans-serif;letter-spacing:.03em;}th.num{text-align:right;}" +
+      "td{border:1px solid #ddd;padding:6px 8px;vertical-align:top;}td.num{text-align:right;white-space:nowrap;}td.desc{width:55%;}" +
+      "tr.daysep td{background:#15151a;color:#ffce4d;font-family:'Saira Condensed',Arial,sans-serif;font-weight:700;letter-spacing:.03em;border-color:#15151a;}" +
+      "tr.daytot td{background:#f7f1e3;font-weight:700;}td.work{font-size:11px;color:#555;font-style:italic;background:#fafafa;}" +
+      ".gt{width:auto;margin:16px 0 0 auto;min-width:260px;}.gt td{border:none;padding:4px 8px;font-size:13px;}.gt td:last-child{text-align:right;white-space:nowrap;}" +
+      ".gt tr.grand td{border-top:2px solid #111;font-size:16px;font-weight:700;font-family:'Saira Condensed',Arial,sans-serif;padding-top:7px;}" +
+      ".note{font-size:10px;color:#666;margin-top:16px;}@media print{body{margin:0;}}" +
+      "</style></head><body>" +
+      "<div class='head'><div class='logobox'>" + reportLogo + "</div><div class='title'><h1>T&amp;M / EXTRA WORK BACKUP</h1><div>" + proj + "</div><div class='sub'>Sadow Excavation &amp; Grading</div></div></div>" +
+      "<table><thead><tr><th>Description</th><th class='num'>Qty</th><th class='num'>Rate</th><th class='num'>Amount</th></tr></thead><tbody>" + blocks + "</tbody></table>" +
+      "<table class='gt'><tbody><tr><td>Labor &amp; Grade</td><td>" + money(summary.labor) + "</td></tr><tr><td>Equipment</td><td>" + money(summary.equip) + "</td></tr>" +
+      "<tr><td>Days Logged</td><td>" + summary.days + "</td></tr><tr><td>Recorded Loads</td><td>" + summary.loads + "</td></tr>" +
+      "<tr class='grand'><td>TOTAL T&amp;M</td><td>" + money(summary.total) + "</td></tr></tbody></table>" +
+      "<p class='note'>Backup for T&amp;M billing, change order support and invoice documentation. Rates per Sadow Excavation &amp; Grading T&amp;M rate sheet. " + (applyMin ? "8-hour daily minimum applied." : "") + "</p></body></html>";
+  };
+  const downloadBackup = () => {
+    try { const blob = new Blob([htmlReport()], { type: "text/html" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sadow_tm_backup.html"; document.body.appendChild(a); a.click(); document.body.removeChild(a); flash("Backup downloaded - open it, then Save as PDF"); }
+    catch (e) { flash("Download blocked - try Copy CSV"); }
+  };
+
+  const fileRef = useRef(null);
+  const exportAll = () => {
+    try {
+      const payload = { app: "sadow-field-log", version: 1, exportedAt: new Date().toISOString(), rates, crew, categories, entries, projects, activeProject, applyMin };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sadow_data_" + todayISO() + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      flash("All data exported");
+    } catch (e) { flash("Export failed"); }
+  };
+  const importAll = (file) => {
+    if (!file) return;
+    if (!window.confirm("Replace ALL current data with this backup file? Export first if you are unsure.")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!d || typeof d !== "object") throw new Error("bad");
+        if (Array.isArray(d.rates) && d.rates.length) setRates(d.rates);
+        if (Array.isArray(d.crew) && d.crew.length) setCrew(d.crew);
+        if (Array.isArray(d.categories) && d.categories.length) setCategories(d.categories);
+        if (Array.isArray(d.entries)) setEntries(d.entries);
+        if (Array.isArray(d.projects) && d.projects.length) setProjects(d.projects);
+        if (d.activeProject) setActiveProject(d.activeProject);
+        if (typeof d.applyMin === "boolean") setApplyMin(d.applyMin);
+        flash("Data imported");
+        setView("log");
+      } catch (e) { flash("Import failed - not a valid backup file"); }
+    };
+    reader.onerror = () => flash("Could not read file");
+    reader.readAsText(file);
+  };
+
+  const activeProjObj = projects.find((p) => p.id === activeProject) || projects[0];
+  const grouped = groupRates(rates);
+
+  return (
+    <div className="sf-root">
+      <header className="sf-header no-print">
+        <Logo className="sf-logo" />
+        <div className="sf-headmeta">
+          <div className="sf-headtitle">FIELD LOG &amp; T&amp;M BILLING</div>
+          <div className="sf-projrow">
+            <select className="sf-proj" value={activeProject} onChange={(e) => setActiveProject(e.target.value)}>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <button className="sf-projmanage" onClick={() => setJobMgr((v) => !v)}>{jobMgr ? "Close" : "Jobs"}</button>
+          </div>
+        </div>
+      </header>
+
+      {jobMgr && (
+        <div className="sf-jobmgr no-print">
+          <h4>Field Logs / Jobs</h4>
+          <div className="sf-jobadd">
+            <input placeholder="New job / client name" value={newJob} onChange={(e) => setNewJob(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); }} />
+            <button className="sf-add" onClick={addProject}>Add</button>
+          </div>
+          {projects.map((p) => (
+            <div className="sf-jobrow" key={p.id}>
+              <input value={p.name} onChange={(e) => renameProject(p.id, e.target.value)} />
+              <button className="sf-jobdel" onClick={() => deleteProject(p.id)} disabled={projects.length <= 1} aria-label="delete job">x</button>
+            </div>
+          ))}
+          <button className="sf-jobdone" onClick={() => setJobMgr(false)}>Done</button>
+        </div>
+      )}
+
+      <nav className="sf-tabs no-print">
+        {[["entry", "New Entry"], ["log", "Daily Log"], ["billing", "Billing"], ["rates", "Rates"]].map(([k, label]) => (
+          <button key={k} className={"sf-tab" + (view === k ? " on" : "")} onClick={() => setView(k)}>
+            {label}{k === "log" && projEntries.length ? <span className="sf-badge">{projEntries.length}</span> : null}
+          </button>
+        ))}
+      </nav>
+
+      <main className="sf-main no-print">
+        {view === "entry" && (
+          <div className="sf-stack">
+            <div className="sf-card">
+              <div className="sf-row2">
+                <label className="sf-field"><span>Date</span>
+                  <input type="date" value={draft.date} onChange={(e) => setD({ date: e.target.value })} /></label>
+                <label className="sf-field"><span>Billable Category</span>
+                  <select value={draft.category} onChange={(e) => setD({ category: e.target.value })}>
+                    {categories.map((c) => <option key={c}>{c}</option>)}
+                  </select></label>
+              </div>
+              <button className="sf-mini" type="button" onClick={() => setShowCatMgr((v) => !v)}>{showCatMgr ? "Done managing categories" : "+ Add / manage categories"}</button>
+              {showCatMgr && (
+                <div className="sf-catmgr">
+                  <div className="sf-catadd">
+                    <input placeholder="New category name" value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addCategory(); }} />
+                    <button className="sf-add" onClick={addCategory}>Add</button>
+                  </div>
+                  <div className="sf-catchips">
+                    {categories.map((c) => (<span key={c} className="sf-catchip">{c}{categories.length > 1 && <button onClick={() => deleteCategory(c)} aria-label="remove">x</button>}</span>))}
+                  </div>
+                </div>
+              )}
+              <label className="sf-field" style={{ marginTop: "14px" }}><span>Work Performed</span>
+                <textarea rows={3} placeholder="e.g. Cut out and loaded excess fill between Lots 32/33; hauled to stockpile; Ricardo loaded out trucks with 320." value={draft.workPerformed} onChange={(e) => setD({ workPerformed: e.target.value })} /></label>
+              <label className="sf-field sf-loads"><span>Stockpile Load Count</span>
+                <input type="number" min="0" inputMode="numeric" placeholder="0" value={draft.loadCount} onChange={(e) => setD({ loadCount: e.target.value })} /></label>
+            </div>
+
+            <div className="sf-card">
+              <div className="sf-cardhead"><h3>Labor &amp; Equipment</h3><button className="sf-add" onClick={addLine}>+ Add Line</button></div>
+              {draft.lines.length === 0 && <p className="sf-empty">No line items yet. Add crew hours and equipment to build the T&amp;M.</p>}
+              {draft.lines.map((ln) => {
+                const rate = rates.find((r) => r.id === ln.rateId);
+                const isLabor = rate && (rate.kind === "labor" || rate.kind === "grade");
+                return (
+                  <div key={ln.id} className="sf-line">
+                    <select className="sf-line-rate" value={ln.rateId} onChange={(e) => updLine(ln.id, { rateId: e.target.value })}>
+                      {Object.keys(grouped).map((g) => (
+                        <optgroup key={g} label={g}>
+                          {grouped[g].map((r) => <option key={r.id} value={r.id}>{r.name + " - " + money(r.rate) + "/" + r.unit}</option>)}
+                        </optgroup>
+                      ))}
+                    </select>
+                    <div className="sf-line-row">
+                      {isLabor && (
+                        <select className="sf-line-person" value={ln.person || ""} onChange={(e) => updLine(ln.id, { person: e.target.value })}>
+                          <option value="">- crew -</option>
+                          {crew.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                      )}
+                      <div className="sf-qty"><input type="number" min="0" step="0.5" inputMode="decimal" placeholder="0" value={ln.qty} onChange={(e) => updLine(ln.id, { qty: e.target.value })} /><span className="sf-unit">{rate ? rate.unit : ""}</span></div>
+                      <div className="sf-line-amt">{money(lineTotal(ln, rates, applyMin))}</div>
+                      <button className="sf-del" onClick={() => delLine(ln.id)} aria-label="remove">x</button>
+                    </div>
+                  </div>
+                );
+              })}
+              <label className="sf-min"><input type="checkbox" checked={applyMin} onChange={(e) => setApplyMin(e.target.checked)} />Apply 8-hr daily minimum (per your rate sheet terms)</label>
+            </div>
+
+            <div className="sf-card sf-totalcard">
+              <div className="sf-totrow"><span>Labor &amp; Grade</span><b className="fig">{money(draftTotals.labor)}</b></div>
+              <div className="sf-totrow"><span>Equipment</span><b className="fig">{money(draftTotals.equip)}</b></div>
+              <div className="sf-totrow grand"><span>Day Total</span><b className="fig">{money(draftTotals.total)}</b></div>
+              {draftTotals.loads > 0 && <div className="sf-totrow loads"><span>Loads</span><b className="fig">{draftTotals.loads}</b></div>}
+              <button className="sf-save" onClick={saveEntry}>{draft.id ? "Update Entry" : "Log This Day"}</button>
+              {draft.id && <button className="sf-cancel" onClick={() => setDraft(blankDraft())}>Cancel Edit</button>}
+            </div>
+          </div>
+        )}
+
+        {view === "log" && (
+          <div className="sf-stack">
+            {projEntries.length === 0 && <div className="sf-card sf-empty">No entries logged yet. Tap <b>New Entry</b> to start.</div>}
+            {projEntries.map((e) => {
+              const t = entryTotals(e, rates, applyMin);
+              return (
+                <div key={e.id} className="sf-card sf-logitem">
+                  <div className="sf-logtop"><div><div className="sf-logdate fig">{prettyDate(e.date)}</div><div className="sf-logcat">{e.category}</div></div><div className="sf-logtot fig">{money(t.total)}</div></div>
+                  {e.workPerformed && <p className="sf-logwork">{e.workPerformed}</p>}
+                  <div className="sf-logchips">
+                    {(e.lines || []).map((ln) => {
+                      const r = rates.find((x) => x.id === ln.rateId); if (!r) return null;
+                      const suffix = r.unit === "HR" ? "h" : (r.unit === "DAY" ? "d" : "");
+                      const who = ln.person ? ln.person + " - " : "";
+                      return <span key={ln.id} className="sf-chip">{who + r.name + " - " + lineQty(ln, r, applyMin) + suffix}</span>;
+                    })}
+                    {t.loads > 0 && <span className="sf-chip loads">{t.loads + " loads"}</span>}
+                  </div>
+                  <div className="sf-logactions"><button onClick={() => editEntry(e)}>Edit</button><button className="danger" onClick={() => deleteEntry(e.id)}>Delete</button></div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {view === "billing" && (
+          <div className="sf-stack">
+            <div className="sf-card sf-bigtotals">
+              <div className="sf-bt-grand"><span>TOTAL T&amp;M</span><b className="fig">{money(summary.total)}</b></div>
+              <div className="sf-bt-grid">
+                <div><span>Labor &amp; Grade</span><b className="fig">{money(summary.labor)}</b></div>
+                <div><span>Equipment</span><b className="fig">{money(summary.equip)}</b></div>
+                <div><span>Days Logged</span><b className="fig">{summary.days}</b></div>
+                <div><span>Recorded Loads</span><b className="fig">{summary.loads}</b></div>
+              </div>
+            </div>
+            <div className="sf-card">
+              <div className="sf-cardhead"><h3>By Category</h3></div>
+              {Object.keys(summary.byCat).length === 0 && <p className="sf-empty">Nothing billed yet.</p>}
+              {Object.keys(summary.byCat).sort((a, b) => summary.byCat[b] - summary.byCat[a]).map((cat) => {
+                const amt = summary.byCat[cat]; const pct = summary.total ? (amt / summary.total) * 100 : 0;
+                return (<div key={cat} className="sf-catrow"><div className="sf-catlabel"><span>{cat}</span><b className="fig">{money(amt)}</b></div><div className="sf-bar"><div className="sf-bar-fill" style={{ width: pct + "%" }} /></div></div>);
+              })}
+            </div>
+            <div className="sf-card sf-exportcard">
+              <div className="sf-cardhead"><h3>Generate Backup</h3></div>
+              <p className="sf-hint">Download a branded T&amp;M backup sheet (itemized per day), then open the file and choose Save as PDF / Print. CSV exports the raw numbers.</p>
+              <div className="sf-exportbtns">
+                <button className="sf-save" onClick={downloadBackup}>Download Backup Sheet</button>
+                <button className="sf-add" onClick={printReport}>Print</button>
+                <button className="sf-add" onClick={downloadCSV}>Download CSV</button>
+                <button className="sf-add" onClick={copyCSV}>Copy CSV</button>
+              </div>
+            </div>
+
+            <div className="sf-card sf-exportcard">
+              <div className="sf-cardhead"><h3>Backup &amp; Restore</h3></div>
+              <p className="sf-hint">Export all jobs, entries, rates and categories to one file. Import it on another device, or after clearing your browser, to restore everything exactly.</p>
+              <div className="sf-exportbtns">
+                <button className="sf-save" onClick={exportAll}>Export All Data</button>
+                <button className="sf-add" onClick={() => fileRef.current && fileRef.current.click()}>Import Data</button>
+              </div>
+              <input ref={fileRef} type="file" accept="application/json,.json" style={{ display: "none" }} onChange={(e) => { importAll(e.target.files && e.target.files[0]); e.target.value = ""; }} />
+            </div>
+          </div>
+        )}
+
+        {view === "rates" && (
+          <div className="sf-stack">
+            <div className="sf-card sf-hint">Tap any rate to edit its price. Add your own rates at the bottom; remove a rate with the x.</div>
+            {Object.keys(grouped).map((g) => (
+              <div key={g} className="sf-card">
+                <div className="sf-cardhead"><h3>{g}</h3></div>
+                {grouped[g].map((r) => (
+                  <div key={r.id} className="sf-raterow">
+                    <span className="sf-ratename">{r.name}</span>
+                    <div className="sf-rateedit"><span className="sf-dollar">$</span>
+                      <input type="number" min="0" value={r.rate} onChange={(ev) => setRates((rs) => rs.map((x) => x.id === r.id ? { ...x, rate: Number(ev.target.value) } : x))} />
+                      <span className="sf-perunit">/ {r.unit}</span>
+                      <button className="sf-ratedel" onClick={() => deleteRate(r.id)} aria-label="remove rate">x</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <div className="sf-card">
+              <div className="sf-cardhead"><h3>Add a Rate</h3></div>
+              <label className="sf-field"><span>Description</span>
+                <input type="text" placeholder="e.g. Water Truck w/ Operator" value={newRate.name} onChange={(e) => setNewRate({ ...newRate, name: e.target.value })} /></label>
+              <div className="sf-row2">
+                <label className="sf-field"><span>Group</span>
+                  <input type="text" list="sf-groups" placeholder="Custom Rates" value={newRate.group} onChange={(e) => setNewRate({ ...newRate, group: e.target.value })} />
+                  <datalist id="sf-groups">{Object.keys(grouped).map((g) => <option key={g} value={g} />)}</datalist></label>
+                <label className="sf-field"><span>Type</span>
+                  <select value={newRate.kind} onChange={(e) => setNewRate({ ...newRate, kind: e.target.value })}>
+                    <option value="labor">Labor / Crew</option><option value="grade">Grade / Layout</option><option value="equipment">Equipment</option><option value="small">Small Equipment</option>
+                  </select></label>
+              </div>
+              <div className="sf-row2">
+                <label className="sf-field"><span>Unit</span>
+                  <select value={newRate.unit} onChange={(e) => setNewRate({ ...newRate, unit: e.target.value })}>
+                    <option value="HR">HR</option><option value="DAY">DAY</option><option value="EA">EA</option><option value="LS">LS</option>
+                  </select></label>
+                <label className="sf-field"><span>Rate ($)</span>
+                  <input type="number" min="0" inputMode="decimal" placeholder="0" value={newRate.rate} onChange={(e) => setNewRate({ ...newRate, rate: e.target.value })} /></label>
+              </div>
+              <button className="sf-save" onClick={addRate}>Add Rate</button>
+              <p className="sf-hint" style={{ marginTop: "10px" }}>Type sets how it bills: Labor/Grade rolls into Labor &amp; Grade and gets a crew name plus the 8-hr minimum on hourly lines; Equipment/Small rolls into Equipment.</p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <div className="sf-print only-print">
+        <div className="pr-head">
+          <div className="pr-logobox"><Logo className="pr-logo" /></div>
+          <div className="pr-title"><h1>T&amp;M / EXTRA WORK BACKUP</h1><div>{activeProjObj ? activeProjObj.name : ""}</div><div className="pr-sub">Sadow Excavation &amp; Grading</div></div>
+        </div>
+        <table className="pr-table pr-detail">
+          <thead><tr><th>Description</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Amount</th></tr></thead>
+          <tbody>
+            {projEntries.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((e) => {
+              const t = entryTotals(e, rates, applyMin);
+              return (
+                <Fragment key={e.id}>
+                  <tr className="pr-daysep"><td colSpan={4}>{prettyDate(e.date) + " - " + e.category}</td></tr>
+                  {e.workPerformed && <tr><td colSpan={4} className="pr-work">{e.workPerformed}</td></tr>}
+                  {(e.lines || []).map((ln) => {
+                    const r = rates.find((x) => x.id === ln.rateId); if (!r) return null;
+                    const q = lineQty(ln, r, applyMin);
+                    const who = (ln.person && (r.kind === "labor" || r.kind === "grade")) ? ln.person + " - " : "";
+                    return (<tr key={ln.id}><td>{who + r.name}</td><td className="num">{q + " " + r.unit}</td><td className="num">{money(r.rate)}</td><td className="num">{money(r.rate * q)}</td></tr>);
+                  })}
+                  {t.loads > 0 && (<tr><td>Stockpile / Haul Loads</td><td className="num">{t.loads}</td><td className="num">-</td><td className="num">-</td></tr>)}
+                  <tr className="pr-daytot"><td>Day Total</td><td className="num"></td><td className="num"></td><td className="num">{money(t.total)}</td></tr>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+        <table className="pr-gt"><tbody>
+          <tr><td>Labor &amp; Grade</td><td>{money(summary.labor)}</td></tr>
+          <tr><td>Equipment</td><td>{money(summary.equip)}</td></tr>
+          <tr><td>Recorded Loads</td><td>{summary.loads}</td></tr>
+          <tr className="pr-grand"><td>TOTAL T&amp;M</td><td>{money(summary.total)}</td></tr>
+        </tbody></table>
+        <p className="pr-note">Backup for T&amp;M billing, change order support and invoice documentation. Rates per Sadow Excavation &amp; Grading T&amp;M rate sheet. {applyMin ? "8-hour daily minimum applied." : ""}</p>
+      </div>
+
+      {toast && <div className="sf-toast no-print">{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
